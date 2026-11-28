@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!-- xmlns:th : déclare les attributs Thymeleaf (th:...) -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Salles</title>
+    <style>
+        table { border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #999; padding: 4px 8px; }
+        .rouge { color: red; text-decoration: underline; }   /* BONUS : classe appliquée par th:class */
+    </style>
+</head>
+<body>
+<!--
+  RAPPEL DES SYNTAXES THYMELEAF
+    ${x}            : lire la donnée "x" posée dans le Model (model.addAttribute("x", ...))
+    ${s.nom}        : appelle s.getNom()       ${s.disponible} : appelle s.isDisponible()
+    ${s.statut?.libelle} : "?." = si statut est null, n'essaie pas de lire libelle (pas de plantage)
+    @{/url}         : écrire une URL de l'application
+    @{/a(p=${v})}   : /a?p=valeur          @{/a/{id}/b(id=${v})} : /a/valeur/b
+    th:each="s : ${salles}"  : boucle (répète la balise pour chaque élément)
+    th:text         : remplace le texte de la balise
+    th:if / th:unless : affiche la balise seulement si (ou sauf si) la condition est vraie
+    th:value / th:selected / th:class : calcule l'attribut HTML correspondant
+    condition ? 'a' : 'b'  : opérateur ternaire
+-->
+
+<h1>Réservation de salles</h1>
+<p>
+    <a th:href="@{/salles/nouvelle}">Ajouter une salle</a> |
+    <a th:href="@{/reservations}">Voir les réservations</a>
+</p>
+
+<!-- ============ RECHERCHE MULTI-CRITÈRES (formulaire GET : une recherche ne modifie rien) ============ -->
+<h2>Recherche</h2>
+<!-- les "name" doivent être IDENTIQUES aux @RequestParam du contrôleur : type, statut, nom -->
+<form th:action="@{/salles}" method="get">
+    Type :
+    <select name="type">
+        <option value="">-- Tous --</option>   <!-- value="" -> Spring reçoit null -> pas de filtre -->
+        <option th:each="t : ${types}"
+                th:value="${t}" th:text="${t}"
+                th:selected="${t == typeChoisi}"></option>   <!-- SESSION : pré-sélection -->
+    </select>
+
+    Statut :
+    <select name="statut">
+        <option value="">-- Tous --</option>
+        <option th:each="st : ${statuts}"
+                th:value="${st}" th:text="${st.libelle}"
+                th:selected="${st == statutChoisi}"></option>
+    </select>
+
+    Nom contient : <input type="text" name="nom" th:value="${nomSaisi}" placeholder="ex : 10">
+
+    <button type="submit">Rechercher</button>
+    <a th:href="@{/salles/reset}">Réinitialiser</a>
+</form>
+
+<!-- ============ LISTE ============ -->
+<h2>Salles</h2>
+<table>
+    <tr>
+        <th>Nom</th><th>Bâtiment</th><th>Capacité</th><th>Type</th>
+        <th>Statut</th><th>Rénovée le</th><th>Actions</th>
+    </tr>
+    <!-- BONUS : ligne en rouge si la rénovation date de moins de renovationMin jours -->
+    <tr th:each="s : ${salles}"
+        th:class="${s.ancienneteRenovationJours < renovationMin ? 'rouge' : ''}">
+        <td th:text="${s.nom}">nom</td>
+        <td th:text="${s.batiment}">bat</td>
+        <td th:text="${s.capacite}">0</td>
+        <td th:text="${s.type}">type</td>
+        <td th:text="${s.statut?.libelle}">statut</td>
+        <td th:text="${s.dateRenovation}">date</td>
+        <td>
+            <!-- Réserver DEPUIS la liste : /reservations/nouvelle?salleId=1 -->
+            <a th:if="${s.disponible}" th:href="@{/reservations/nouvelle(salleId=${s.id})}">Réserver</a>
+            <span th:unless="${s.disponible}">indisponible</span>
+            <!-- /salles/1/modifier -->
+            <a th:href="@{/salles/{id}/modifier(id=${s.id})}">Modifier</a>
+            <!-- Supprimer = formulaire POST (jamais un lien GET qui modifie les données) -->
+            <form th:action="@{/salles/{id}/supprimer(id=${s.id})}" method="post" style="display:inline">
+                <button type="submit">Supprimer</button>
+            </form>
+        </td>
+    </tr>
+</table>
+<p th:if="${salles.isEmpty()}">Aucune salle ne correspond à la recherche.</p>
+
+<!-- ============ STATISTIQUES (parcourir une Map : m.key / m.value) ============ -->
+<h2>Nombre moyen de réservations par salle, par type</h2>
+<table>
+    <tr><th>Type</th><th>Moyenne</th></tr>
+    <tr th:each="m : ${moyennes}">
+        <td th:text="${m.key}">type</td>
+        <!-- #numbers.formatDecimal(valeur, chiffres mini avant la virgule, décimales) -->
+        <td th:text="${#numbers.formatDecimal(m.value, 1, 2)}">0.00</td>
+    </tr>
+</table>
+
+<h2>Nombre de salles par statut</h2>
+<ul>
+    <li th:each="e : ${parStatut}" th:text="${e.key.libelle} + ' : ' + ${e.value}">statut : 0</li>
+</ul>
+
+</body>
+</html>

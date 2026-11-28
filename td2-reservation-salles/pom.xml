@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TD 2 : application web Spring Boot complète (prépare l'EXERCICE 2 de l'examen)
+  Créé avec https://start.spring.io : Maven, Java 21, dépendances :
+    Spring Web, Thymeleaf, Spring Data JPA, H2 Database
+  Puis modifié pour tourner avec JETTY au lieu de Tomcat (question classique de l'examen).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Le "parent" fixe les versions compatibles de TOUTES les bibliothèques Spring -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.7</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>fr.miage</groupId>
+    <artifactId>td2-reservation-salles</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+
+    <properties>
+        <java.version>21</java.version>
+    </properties>
+
+    <dependencies>
+        <!--
+          Starter web SANS Tomcat.
+          Le starter web contient Tomcat en dépendance "cachée" (transitive) : on l'EXCLUT.
+          (Spring Boot 4.x : le starter s'appelle spring-boot-starter-webmvc, même principe.)
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-tomcat</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- Et on AJOUTE Jetty. Aucune ligne de Java ne change (même norme Servlet / Jakarta EE). -->
+        <!-- Preuve au démarrage : "Jetty started on port 8080" -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jetty</artifactId>
+        </dependency>
+
+        <!-- Pages HTML dynamiques -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
+        <!-- JPA / Hibernate + Spring Data (repositories) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- Base en mémoire -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- Spring Boot 4.x seulement : la console H2 demande en plus
+             <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-h2console</artifactId></dependency> -->
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

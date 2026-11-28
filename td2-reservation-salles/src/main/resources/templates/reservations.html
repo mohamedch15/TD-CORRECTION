@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>Réservations</title>
+    <style> table { border-collapse: collapse; } th, td { border: 1px solid #999; padding: 4px 8px; } </style>
+</head>
+<body>
+
+<h1>Réservations</h1>
+<p><a th:href="@{/salles}">Retour aux salles</a></p>
+
+<p th:if="${erreur}" th:text="${erreur}" style="color:red; font-weight:bold">erreur</p>
+
+<table>
+    <tr><th>Responsable</th><th>Email</th><th>Salle</th><th>Date</th><th>Créneau</th>
+        <th>Participants</th><th>Statut</th><th>Actions</th></tr>
+    <tr th:each="r : ${reservations}">
+        <td th:text="${r.nomResponsable}">nom</td>
+        <td th:text="${r.email}">email</td>
+        <!-- lire une Map avec une clé : map[cle] -->
+        <td th:text="${nomsSalles[r.salleId]}">salle</td>
+        <!-- #temporals.format : formater une date Java 8 -->
+        <td th:text="${#temporals.format(r.dateReservation, 'dd/MM/yyyy')}">date</td>
+        <td th:text="${r.creneau}">creneau</td>
+        <td th:text="${r.nbParticipants}">0</td>
+        <td th:text="${r.statut?.libelle}">statut</td>
+        <td>
+            <!-- boutons seulement pour les réservations EN_ATTENTE (appelle isEnAttente()) -->
+            <span th:if="${r.enAttente}">
+                <form th:action="@{/reservations/{id}/confirmer(id=${r.id})}" method="post" style="display:inline">
+                    <button type="submit">Confirmer</button>
+                </form>
+                <form th:action="@{/reservations/{id}/annuler(id=${r.id})}" method="post" style="display:inline">
+                    <button type="submit">Annuler</button>
+                </form>
+            </span>
+        </td>
+    </tr>
+</table>
+<p th:if="${reservations.isEmpty()}">Aucune réservation.</p>
+
+<p>Moyenne de participants (réservations confirmées) :
+   <strong th:text="${#numbers.formatDecimal(moyenneParticipants, 1, 1)}">0</strong></p>
+
+</body>
+</html>

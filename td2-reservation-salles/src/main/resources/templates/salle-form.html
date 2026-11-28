@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Salle</title></head>
+<body>
+
+<!-- Même page pour ajout et modification : on regarde si l'id est null -->
+<h1 th:text="${salle.id == null} ? 'Nouvelle salle' : 'Modifier la salle'">Salle</h1>
+
+<p th:if="${erreur}" th:text="${erreur}" style="color:red; font-weight:bold">erreur</p>
+
+<!--
+  th:object="${salle}" : le formulaire est relié à l'objet "salle" du Model
+  *{champ}             : un champ de CET objet (raccourci de ${salle.champ})
+  th:field="*{nom}"    : génère name="nom", id="nom" ET value="(valeur actuelle)"
+-->
+<form th:action="@{/salles}" th:object="${salle}" method="post">
+
+    <!-- ⭐ CHAMP CACHÉ id : vide -> INSERT ; rempli -> UPDATE.
+         Sans lui, chaque modification crée un DOUBLON. -->
+    <input type="hidden" th:field="*{id}">
+
+    <p>Nom : <input type="text" th:field="*{nom}" required></p>
+    <p>Bâtiment : <input type="text" th:field="*{batiment}"></p>
+    <p>Capacité : <input type="number" th:field="*{capacite}" min="1" required></p>
+
+    <!-- <select> sur une enum : on ENVOIE "TD", Spring le reconvertit en TypeSalle.TD.
+         En modification, th:field sélectionne automatiquement la bonne option. -->
+    <p>Type :
+        <select th:field="*{type}">
+            <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+        </select>
+    </p>
+
+    <p>Statut :
+        <select th:field="*{statut}">
+            <!-- on AFFICHE le libellé ("En travaux") mais on ENVOIE le nom (TRAVAUX) -->
+            <option th:each="st : ${statuts}" th:value="${st}" th:text="${st.libelle}"></option>
+        </select>
+    </p>
+
+    <!-- type="date" envoie "2026-11-28" -> compris grâce à @DateTimeFormat(iso = ISO.DATE) -->
+    <p>Date de rénovation : <input type="date" th:field="*{dateRenovation}"></p>
+
+    <button type="submit">Enregistrer</button>
+</form>
+
+<a th:href="@{/salles}">Retour à la liste</a>
+</body>
+</html>

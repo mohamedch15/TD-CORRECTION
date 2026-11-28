@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Réserver</title></head>
+<body>
+
+<h1>Réserver une salle</h1>
+<p>Salle : <strong th:text="${salle.nom}">nom</strong>
+   (<span th:text="${salle.type}">type</span>,
+    capacité <span th:text="${salle.capacite}">0</span>,
+    <span th:text="${salle.statut?.libelle}">statut</span>)</p>
+
+<!-- Message envoyé par le contrôleur quand une règle métier est violée -->
+<p th:if="${erreur}" th:text="${erreur}" style="color:red; font-weight:bold">erreur</p>
+
+<form th:action="@{/reservations}" th:object="${reservation}" method="post">
+    <!-- le salleId choisi dans la liste voyage jusqu'au POST grâce à ce champ caché -->
+    <input type="hidden" th:field="*{salleId}">
+
+    <p>Responsable : <input type="text" th:field="*{nomResponsable}" required></p>
+    <p>Email : <input type="email" th:field="*{email}" required></p>
+    <p>Date : <input type="date" th:field="*{dateReservation}" required></p>
+
+    <p>Créneau :
+        <select th:field="*{creneau}">
+            <option th:each="c : ${creneaux}" th:value="${c}" th:text="${c}"></option>
+        </select>
+    </p>
+
+    <p>Participants : <input type="number" th:field="*{nbParticipants}" min="1" required></p>
+
+    <button type="submit">Envoyer la demande</button>
+</form>
+
+<a th:href="@{/salles}">Retour aux salles</a>
+</body>
+</html>
