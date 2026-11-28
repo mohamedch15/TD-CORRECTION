@@ -43,7 +43,7 @@ src/main/resources/
 | http://localhost:8080/membres | les 5 membres en JSON |
 | http://localhost:8080/membres/fideles | Alice, David, Emma (Bob trop récent, Chloe inactive) |
 | http://localhost:8080/membres/fideles/tries | Emma, Alice, David |
-| http://localhost:8080/membres/actifs/par-visite | Alice, Emma, Bob, David (jamais venu → à la fin) |
+| http://localhost:8080/membres/actifs/par-visite | Alice, Bob, Emma, David (jamais venu → à la fin) |
 | http://localhost:8080/stats/moyenne-retards | `2.75` = (2+5+0+4)/4 ; Bob (NULL) ignoré |
 | http://localhost:8080/stats/retards | count, sum, min, max, average |
 | http://localhost:8080/h2-console | URL `jdbc:h2:mem:td1`, user `sa` |
